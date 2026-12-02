@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>管理画面</title>
+<link rel="icon" type="image/svg+xml" href="gear.svg">
+<style>
+  body { margin:0; font-family:system-ui,sans-serif; background:#f1f5f9; color:#1e293b; }
+  .wrap { max-width:36rem; margin:0 auto; padding:1.5rem; }
+  .card { background:#fff; border-radius:12px; padding:1.25rem; box-shadow:0 1px 4px #0001; }
+  h2 { margin:2rem 0 0; padding-top:1rem; border-top:1px solid #e2e8f0; font-size:1.05rem; }
+  h2:first-child { margin-top:0; border:0; padding:0; }
+  label { display:block; margin:1rem 0 .25rem; font-weight:600; font-size:.9rem; }
+  input[type=text],input[type=email],input[type=password],textarea,select { width:100%; padding:.6rem; border:1px solid #cbd5e1; border-radius:8px; font:inherit; box-sizing:border-box; }
+  textarea { min-height:5rem; }
+  button { margin:1rem .5rem 0 0; padding:.7rem 1.2rem; border:0; border-radius:8px; background:#334155; color:#fff; font:inherit; cursor:pointer; }
+  button.sub { background:#e2e8f0; color:#1e293b; }
+  .row { display:flex; justify-content:space-between; align-items:center; }
+  #msg { margin-top:.75rem; font-size:.9rem; min-height:1.2em; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="row"><h1>⚙ 管理画面</h1><a href="./" target="_blank">サイトを見る</a></div>
+
+  <div class="card" id="login" hidden>
+    <label>メールアドレス</label><input type="email" id="email" autocomplete="username">
+    <label>パスワード</label><input type="password" id="pass" autocomplete="current-password">
+    <button id="loginBtn">ログイン</button>
+  </div>
+
+  <div class="card" id="editor" hidden>
+    <button class="sub" id="prev" style="margin-top:0">◀ 前のシーン</button>
+    <button id="next" style="margin-top:0">次のシーン ▶</button>
+    <div id="fields"></div>
+    <button id="saveBtn">保存して公開</button>
+    <button class="sub" id="logoutBtn">ログアウト</button>
+  </div>
+  <div id="msg"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
+import { FIELDS, DOC_PATH } from "./site-schema.js";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app), db = getFirestore(app);
+const ref = doc(db, ...DOC_PATH);
+const $ = id => document.getElementById(id);
+const msg = t => $("msg").textContent = t;
+
+// schemaから入力欄を自動生成
+const wrap = $("fields");
+FIELDS.forEach(f => {
+  if (f.g) { const h = document.createElement("h2"); h.textContent = f.g; wrap.append(h); }
+  const l = document.createElement("label"); l.textContent = f.label; l.htmlFor = "f_" + f.key;
+  let i;
+  if (f.type === "select") { i = document.createElement("select"); f.options.forEach(([v, t]) => i.add(new Option(t, v))); }
+  else { i = document.createElement(f.type === "textarea" ? "textarea" : "input"); if (f.type !== "textarea") i.type = f.type; }
+  i.id = "f_" + f.key; wrap.append(l, i);
+});
+const setVal = (f, v) => { const e = $("f_" + f.key); f.type === "checkbox" ? e.checked = !!v : e.value = v ?? ""; };
+const getVal = f => { const e = $("f_" + f.key); return f.type === "checkbox" ? e.checked : e.value; };
+
+onAuthStateChanged(auth, async user => {
+  $("login").hidden = !!user; $("editor").hidden = !user;
+  if (!user) return;
+  const data = (await getDoc(ref)).data() || {};
+  FIELDS.forEach(f => setVal(f, data[f.key] ?? f.default));
+});
+
+async function save() {
+  try {
+    await setDoc(ref, Object.fromEntries(FIELDS.map(f => [f.key, getVal(f)])), { merge: true });
+    msg("保存しました ✅ 閲覧者の画面に反映されます");
+  } catch { msg("保存に失敗しました(管理者権限を確認してください)"); }
+}
+// 前へ/次へ: シーンを切り替えて即公開
+const sceneMax = FIELDS.find(f => f.key === "scene").options.length;
+const move = async d => { const e = $("f_scene"); e.value = Math.min(sceneMax, Math.max(1, +e.value + d)); await save(); };
+
+$("loginBtn").onclick = () => signInWithEmailAndPassword(auth, $("email").value, $("pass").value)
+  .then(() => msg("")).catch(() => msg("ログインに失敗しました"));
+$("logoutBtn").onclick = () => signOut(auth);
+$("saveBtn").onclick = save;
+$("prev").onclick = () => move(-1);
+$("next").onclick = () => move(1);
+</script>
+</body>
+</html>

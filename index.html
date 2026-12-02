@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ひつじのおうち</title>
+<link rel="icon" type="image/svg+xml" href="sheep.svg">
+<style>
+  :root { --accent:#7cb98b; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; background:#1d211f; color:#fff;
+    font-family:system-ui,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  /* 各シーン: 画面いっぱい。opacityでフェード切り替え */
+  .scene { position:fixed; inset:0; display:flex; padding:2rem; text-align:center; overflow-y:auto;
+    background:linear-gradient(135deg,var(--accent),#2f4f3a) center/cover no-repeat;
+    opacity:0; visibility:hidden; transition:opacity .8s ease, visibility 0s .8s; }
+  .scene.on { opacity:1; visibility:visible; transition:opacity .8s ease; }
+  .scene.img { box-shadow:inset 0 0 0 100vmax rgba(0,0,0,.3); } /* 画像の上で文字を読みやすく */
+  .in { margin:auto; max-width:60rem; width:100%; }
+  .big { font-size:clamp(2rem,7vw,4.5rem); margin:0; white-space:pre-wrap; text-shadow:0 2px 12px #0006; }
+  .t { font-size:clamp(1.8rem,5vw,3rem); margin:0; text-shadow:0 2px 12px #0006; }
+  .d { font-size:1rem; opacity:.92; margin:.4rem auto 0; max-width:36rem; white-space:pre-wrap; }
+  .blk { margin:1.6rem 0; }
+  iframe { width:100%; aspect-ratio:16/9; border:0; border-radius:12px; background:#fff; }
+  a { color:#fff; } .lnk { display:inline-block; margin-top:1rem; }
+  .btn { display:inline-block; margin-top:1.5rem; padding:.9rem 2rem; border-radius:999px; background:var(--accent);
+    color:#fff; text-decoration:none; font-weight:700; box-shadow:0 4px 14px #0004; }
+  .notice { position:fixed; top:0; left:0; right:0; z-index:5; background:var(--accent); padding:.5rem 1rem; text-align:center; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="notice" data-bind="notice" data-show="noticeOn" hidden></div>
+
+<section class="scene" data-scene="1" data-bg="s1Bg"><div class="in">
+  <p class="big" data-bind="s1Text" data-bold="s1Bold" data-italic="s1Italic"></p>
+</div></section>
+
+<section class="scene" data-scene="2" data-bg="s2Bg"><div class="in">
+  <p class="big" data-bind="s2Text" data-bold="s2Bold" data-italic="s2Italic"></p>
+</div></section>
+
+<section class="scene" data-scene="3"><div class="in">
+  <div class="blk"><h2 class="t" data-bind="s3Title1"></h2><p class="d" data-bind="s3Desc1"></p></div>
+  <div class="blk"><h2 class="t" data-bind="s3Title2"></h2><p class="d" data-bind="s3Desc2"></p></div>
+  <div class="blk"><h2 class="t" data-bind="s3Title3"></h2><p class="d" data-bind="s3Desc3"></p></div>
+</div></section>
+
+<section class="scene" data-scene="4"><div class="in">
+  <iframe data-embed="s4Embed" allowfullscreen hidden></iframe><br>
+  <a class="lnk" data-href="s4Embed" data-bind="s4LinkText" target="_blank" rel="noopener" hidden></a>
+</div></section>
+
+<section class="scene" data-scene="5"><div class="in">
+  <h2 class="t" data-bind="s5Title"></h2><p class="d" data-bind="s5Desc"></p>
+  <a class="btn" data-href="s5BtnUrl" data-bind="s5BtnText" target="_blank" rel="noopener" hidden></a>
+</div></section>
+
+<!-- ★シーンを増やすなら: <section class="scene" data-scene="6"> を追加し、schemaのSCENESにも1行足す -->
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
+import { FIELDS, DOC_PATH } from "./site-schema.js";
+
+const db = getFirestore(initializeApp(firebaseConfig));
+const defaults = Object.fromEntries(FIELDS.map(f => [f.key, f.default]));
+const $$ = s => document.querySelectorAll(s);
+const safeUrl = u => /^https?:\/\//.test((u || "").trim()) ? u.trim() : "";
+const safeImg = u => u && !/^\s*(javascript|data):/i.test(u) ? u.trim() : ""; // 相対パス(images/bg.jpg)もOK
+const toEmbed = u => {
+  u = safeUrl(u);
+  const m = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/);
+  return m ? `https://www.youtube.com/embed/${m[1]}` : u;
+};
+
+// 値を画面に反映。特別な表示が必要ならここに追記
+function render(d) {
+  const data = { ...defaults, ...d };
+  if (!data.s2Bg) data.s2Bg = data.s1Bg;
+  $$(".scene").forEach(s => s.classList.toggle("on", s.dataset.scene === String(data.scene)));
+  $$("[data-bind]").forEach(el => el.textContent = data[el.dataset.bind] ?? "");
+  $$("[data-show]").forEach(el => el.hidden = !data[el.dataset.show]);
+  $$("[data-bold]").forEach(el => el.style.fontWeight = data[el.dataset.bold] ? "700" : "400");
+  $$("[data-italic]").forEach(el => el.style.fontStyle = data[el.dataset.italic] ? "italic" : "normal");
+  $$("[data-bg]").forEach(el => {
+    const u = safeImg(data[el.dataset.bg]);
+    el.style.backgroundImage = u ? `url("${u.replace(/"/g, "%22")}")` : "";
+    el.classList.toggle("img", !!u);
+  });
+  $$("[data-href]").forEach(el => {
+    const u = safeUrl(data[el.dataset.href]); el.hidden = !u; if (u) el.href = u;
+  });
+  // 埋め込みは表示中のシーンでだけ読み込む(裏で動画が鳴らないように)
+  $$("[data-embed]").forEach(el => {
+    const u = toEmbed(data[el.dataset.embed]);
+    if (el.closest(".scene").classList.contains("on") && u) {
+      el.hidden = false; if (el.getAttribute("src") !== u) el.src = u;
+    } else {
+      setTimeout(() => { if (!el.closest(".scene").classList.contains("on")) { el.removeAttribute("src"); el.hidden = true; } }, 900);
+    }
+  });
+  $$(".notice").forEach(el => el.hidden = !data.noticeOn || !data.notice);
+  document.documentElement.style.setProperty("--accent", data.accent);
+  document.title = data.title;
+}
+
+onSnapshot(doc(db, ...DOC_PATH), s => render(s.data()), () => render({}));
+</script>
+</body>
+</html>
