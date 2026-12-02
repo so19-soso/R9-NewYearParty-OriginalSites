@@ -6,9 +6,11 @@ export const DOC_PATH = ["site", "main"]; // Firestoreのコレクション/ド�
 const SCENES = [
   ["1", "シーン1: 背景画像 + 中央の文字"],
   ["2", "シーン2: 中央の別の文字(太字/斜体)"],
-  ["3", "シーン3: 大見出し+説明 ×3"],
-  ["4", "シーン4: サイト埋め込み + リンク"],
-  ["5", "シーン5: 見出し + 説明 + 移動ボタン"],
+  ["3", "シーン3: 見出し+説明(1ページ目)"],
+  ["4", "シーン4: 見出し+説明(2ページ目)"],
+  ["5", "シーン5: 見出し+説明(3ページ目)"],
+  ["6", "シーン6: サイト埋め込み + リンク"],
+  ["7", "シーン7: 見出し + 説明 + 移動ボタン"],
 ];
 
 export const FIELDS = [
@@ -29,17 +31,17 @@ export const FIELDS = [
   { key: "s2Bold",   label: "太字",         type: "checkbox", default: false },
   { key: "s2Italic", label: "斜体",         type: "checkbox", default: false },
 
-  { g: "シーン3", key: "s3Title1", label: "見出し1", type: "text",     default: "見出し1" },
-  { key: "s3Desc1",  label: "説明1",        type: "textarea", default: "ここに説明が入ります。" },
-  { key: "s3Title2", label: "見出し2",      type: "text",     default: "見出し2" },
-  { key: "s3Desc2",  label: "説明2",        type: "textarea", default: "ここに説明が入ります。" },
-  { key: "s3Title3", label: "見出し3",      type: "text",     default: "見出し3" },
-  { key: "s3Desc3",  label: "説明3",        type: "textarea", default: "ここに説明が入ります。" },
+  { g: "シーン3: 見出し+説明(1ページ目)", key: "s3Title1", label: "大見出し", type: "text",     default: "見出し1" },
+  { key: "s3Desc1",  label: "小さい説明",   type: "textarea", default: "ここに説明が入ります。" },
+  { g: "シーン4: 見出し+説明(2ページ目)", key: "s3Title2", label: "大見出し", type: "text",     default: "見出し2" },
+  { key: "s3Desc2",  label: "小さい説明",   type: "textarea", default: "ここに説明が入ります。" },
+  { g: "シーン5: 見出し+説明(3ページ目)", key: "s3Title3", label: "大見出し", type: "text",     default: "見出し3" },
+  { key: "s3Desc3",  label: "小さい説明",   type: "textarea", default: "ここに説明が入ります。" },
 
-  { g: "シーン4", key: "s4Embed",    label: "埋め込むサイトのURL(YouTubeも可)", type: "text", default: "" },
+  { g: "シーン6: サイト埋め込み", key: "s4Embed",    label: "埋め込むサイトのURL(YouTubeも可)", type: "text", default: "" },
   { key: "s4LinkText", label: "下のリンクの文字", type: "text", default: "このサイトを開く ↗" },
 
-  { g: "シーン5", key: "s5Title",  label: "大見出し",       type: "text",     default: "おしらせ" },
+  { g: "シーン7: 移動ボタン", key: "s5Title",  label: "大見出し",       type: "text",     default: "おしらせ" },
   { key: "s5Desc",   label: "説明",           type: "textarea", default: "ここに説明が入ります。" },
   { key: "s5BtnText",label: "ボタンの文字",   type: "text",     default: "サイトに移動" },
   { key: "s5BtnUrl", label: "ボタンの移動先URL", type: "text",  default: "" },

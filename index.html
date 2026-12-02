@@ -41,22 +41,28 @@
 </div></section>
 
 <section class="scene" data-scene="3"><div class="in">
-  <div class="blk"><h2 class="t" data-bind="s3Title1"></h2><p class="d" data-bind="s3Desc1"></p></div>
-  <div class="blk"><h2 class="t" data-bind="s3Title2"></h2><p class="d" data-bind="s3Desc2"></p></div>
-  <div class="blk"><h2 class="t" data-bind="s3Title3"></h2><p class="d" data-bind="s3Desc3"></p></div>
+  <h2 class="t" data-bind="s3Title1"></h2><p class="d" data-bind="s3Desc1"></p>
 </div></section>
 
 <section class="scene" data-scene="4"><div class="in">
+  <h2 class="t" data-bind="s3Title2"></h2><p class="d" data-bind="s3Desc2"></p>
+</div></section>
+
+<section class="scene" data-scene="5"><div class="in">
+  <h2 class="t" data-bind="s3Title3"></h2><p class="d" data-bind="s3Desc3"></p>
+</div></section>
+
+<section class="scene" data-scene="6"><div class="in">
   <iframe data-embed="s4Embed" allowfullscreen hidden></iframe><br>
   <a class="lnk" data-href="s4Embed" data-bind="s4LinkText" target="_blank" rel="noopener" hidden></a>
 </div></section>
 
-<section class="scene" data-scene="5"><div class="in">
+<section class="scene" data-scene="7"><div class="in">
   <h2 class="t" data-bind="s5Title"></h2><p class="d" data-bind="s5Desc"></p>
   <a class="btn" data-href="s5BtnUrl" data-bind="s5BtnText" target="_blank" rel="noopener" hidden></a>
 </div></section>
 
-<!-- ★シーンを増やすなら: <section class="scene" data-scene="6"> を追加し、schemaのSCENESにも1行足す -->
+<!-- ★シーンを増やすなら: <section class="scene" data-scene="8"> を追加し、schemaのSCENESにも1行足す -->
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
